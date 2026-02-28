@@ -1,0 +1,524 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  background: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+  padding: 0 16px 40px;
+}
+
+header {
+  text-align: center;
+  padding: 24px 0 8px;
+}
+
+header h1 {
+  font-size: 1.6rem;
+  color: #2c3e50;
+}
+
+header p {
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* Step Navigation */
+.step-nav {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 16px auto;
+  max-width: 700px;
+}
+
+.step-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border: 2px solid #ddd;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #888;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.step-btn:hover {
+  border-color: #3498db;
+  color: #3498db;
+}
+
+.step-btn.active {
+  background: #3498db;
+  border-color: #3498db;
+  color: #fff;
+}
+
+/* Step Content */
+.step-content {
+  display: none;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.step-content.active {
+  display: block;
+}
+
+.step-content h2 {
+  font-size: 1.3rem;
+  color: #2c3e50;
+  margin-bottom: 4px;
+}
+
+.step-content > p {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 16px;
+}
+
+/* Grade Settings (Step 1) */
+.grade-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.grade-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.grade-card-header h3 {
+  font-size: 1.05rem;
+  color: #2c3e50;
+  min-width: 60px;
+}
+
+.grade-card-header label {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.grade-card-header select {
+  margin-left: 4px;
+}
+
+.day-hours {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.day-hours .day-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.day-hours select {
+  width: 52px;
+}
+
+.weekly-total {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #3498db;
+  font-weight: 600;
+}
+
+/* Select & Input Styling */
+select, input[type="text"], input[type="number"] {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  background: #fff;
+}
+
+select:focus, input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+/* Grade Tabs (Step 2) */
+.grade-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.grade-tab {
+  padding: 8px 16px;
+  border: 2px solid #ddd;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+  color: #888;
+  transition: all 0.2s;
+}
+
+.grade-tab:hover {
+  border-color: #3498db;
+  color: #3498db;
+}
+
+.grade-tab.active {
+  background: #3498db;
+  border-color: #3498db;
+  color: #fff;
+}
+
+.grade-tab.valid {
+  border-color: #27ae60;
+}
+
+.grade-tab.invalid {
+  border-color: #e74c3c;
+}
+
+/* Subject Settings (Step 2) */
+.subject-panel {
+  display: none;
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.subject-panel.active {
+  display: block;
+}
+
+.subject-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+
+.subject-table th,
+.subject-table td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.subject-table th {
+  font-size: 0.8rem;
+  color: #888;
+  font-weight: 600;
+}
+
+.subject-table td input[type="text"] {
+  width: 100%;
+  max-width: 200px;
+}
+
+.subject-table td input[type="number"] {
+  width: 70px;
+}
+
+.subject-table .delete-row-btn {
+  background: none;
+  border: none;
+  color: #e74c3c;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.subject-table .delete-row-btn:hover {
+  background: #ffeaea;
+}
+
+.add-subject-btn {
+  background: none;
+  border: 1px dashed #3498db;
+  color: #3498db;
+  padding: 6px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.add-subject-btn:hover {
+  background: #eaf4fd;
+}
+
+.subject-validation {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.subject-validation.valid {
+  background: #eafaf1;
+  color: #27ae60;
+}
+
+.subject-validation.invalid {
+  background: #fdecea;
+  color: #e74c3c;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 24px;
+  border: 2px solid #ddd;
+  background: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #555;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  border-color: #3498db;
+  color: #3498db;
+}
+
+.btn-primary {
+  background: #3498db;
+  border-color: #3498db;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #2980b9;
+  border-color: #2980b9;
+  color: #fff;
+}
+
+.btn-generate {
+  background: #27ae60;
+  border-color: #27ae60;
+  color: #fff;
+  font-size: 1.1rem;
+  padding: 14px 40px;
+}
+
+.btn-generate:hover {
+  background: #219a52;
+  border-color: #219a52;
+  color: #fff;
+}
+
+.btn-generate:disabled {
+  background: #bbb;
+  border-color: #bbb;
+  cursor: not-allowed;
+}
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  gap: 12px;
+}
+
+/* Generation Rules (Step 3) */
+.generation-rules {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.generation-rules h3 {
+  font-size: 0.95rem;
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.generation-rules ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.generation-rules li {
+  font-size: 0.85rem;
+  color: #555;
+  padding: 4px 0;
+  padding-left: 20px;
+  position: relative;
+}
+
+.generation-rules li::before {
+  content: '•';
+  position: absolute;
+  left: 6px;
+  color: #3498db;
+  font-weight: bold;
+}
+
+.generate-area {
+  text-align: center;
+  margin: 16px 0 24px;
+}
+
+/* Timetable Result (Step 3) */
+.grade-result {
+  margin-bottom: 32px;
+}
+
+.grade-result h3 {
+  font-size: 1.15rem;
+  color: #2c3e50;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #3498db;
+}
+
+.class-tables {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.class-table-wrapper {
+  flex: 1;
+  min-width: 280px;
+}
+
+.class-table-wrapper h4 {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.timetable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.timetable th,
+.timetable td {
+  padding: 8px 6px;
+  text-align: center;
+  border: 1px solid #e8e8e8;
+  font-size: 0.8rem;
+}
+
+.timetable th {
+  background: #3498db;
+  color: #fff;
+  font-weight: 600;
+}
+
+.timetable th:first-child {
+  background: #2c3e50;
+  width: 50px;
+}
+
+.timetable td:first-child {
+  background: #f0f4f8;
+  font-weight: 600;
+  color: #555;
+}
+
+.timetable td.empty-cell {
+  background: #f9f9f9;
+  color: #ccc;
+}
+
+.error-message {
+  background: #fdecea;
+  color: #e74c3c;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 0.9rem;
+}
+
+/* Print Styles */
+@media print {
+  body {
+    background: #fff;
+    padding: 0;
+  }
+
+  header, .step-nav, .nav-buttons, .generate-area, .btn {
+    display: none;
+  }
+
+  .step-content {
+    display: block !important;
+    max-width: 100%;
+  }
+
+  #step1, #step2 {
+    display: none !important;
+  }
+
+  #step3 {
+    display: block !important;
+  }
+
+  .grade-result {
+    page-break-inside: avoid;
+  }
+
+  .timetable {
+    box-shadow: none;
+    border: 1px solid #333;
+  }
+
+  .timetable th {
+    background: #555 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .timetable th:first-child {
+    background: #333 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .day-hours {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .class-tables {
+    flex-direction: column;
+  }
+
+  .class-table-wrapper {
+    min-width: auto;
+  }
+
+  .step-nav {
+    flex-direction: column;
+  }
+}

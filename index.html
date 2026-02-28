@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学校時間割生成</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>学校時間割生成</h1>
+    <p>小学校1〜6年生の1週間の時間割を自動生成します</p>
+  </header>
+
+  <nav class="step-nav">
+    <button class="step-btn active" data-step="1">1. 学年基本設定</button>
+    <button class="step-btn" data-step="2">2. 科目設定</button>
+    <button class="step-btn" data-step="3">3. 時間割生成</button>
+  </nav>
+
+  <!-- ステップ1: 学年基本設定 -->
+  <section id="step1" class="step-content active">
+    <h2>学年基本設定</h2>
+    <p>各学年のクラス数と曜日ごとの時間数を設定してください。</p>
+    <div id="grade-settings"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-primary" id="to-step2">次へ: 科目設定 →</button>
+    </div>
+  </section>
+
+  <!-- ステップ2: 科目設定 -->
+  <section id="step2" class="step-content">
+    <h2>科目設定</h2>
+    <p>各学年の科目と週当たりの時間数を設定してください。</p>
+    <div class="grade-tabs" id="grade-tabs"></div>
+    <div id="subject-settings"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="to-step1">← 戻る: 学年基本設定</button>
+      <button class="btn btn-primary" id="to-step3">次へ: 時間割生成 →</button>
+    </div>
+  </section>
+
+  <!-- ステップ3: 時間割生成・表示 -->
+  <section id="step3" class="step-content">
+    <h2>時間割生成</h2>
+    <div id="generation-rules" class="generation-rules"></div>
+    <div class="generate-area">
+      <button class="btn btn-generate" id="generate-btn">時間割を生成する</button>
+    </div>
+    <div id="timetable-result"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="to-step2-back">← 戻る: 科目設定</button>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
