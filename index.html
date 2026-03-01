@@ -15,7 +15,8 @@
   <nav class="step-nav">
     <button class="step-btn active" data-step="1">1. 学年基本設定</button>
     <button class="step-btn" data-step="2">2. 科目設定</button>
-    <button class="step-btn" data-step="3">3. 時間割生成</button>
+    <button class="step-btn" data-step="3">3. 特殊事情</button>
+    <button class="step-btn" data-step="4">4. 時間割生成</button>
   </nav>
 
   <!-- ステップ1: 学年基本設定 -->
@@ -36,12 +37,23 @@
     <div id="subject-settings"></div>
     <div class="nav-buttons">
       <button class="btn" id="to-step1">← 戻る: 学年基本設定</button>
-      <button class="btn btn-primary" id="to-step3">次へ: 時間割生成 →</button>
+      <button class="btn btn-primary" id="to-step3">次へ: 特殊事情 →</button>
     </div>
   </section>
 
-  <!-- ステップ3: 時間割生成・表示 -->
+  <!-- ステップ3: 特殊事情 -->
   <section id="step3" class="step-content">
+    <h2>特殊事情</h2>
+    <p>個別の特別な事情を設定してください。</p>
+    <div id="special-conditions"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="to-step2-back">← 戻る: 科目設定</button>
+      <button class="btn btn-primary" id="to-step4">次へ: 時間割生成 →</button>
+    </div>
+  </section>
+
+  <!-- ステップ4: 時間割生成・表示 -->
+  <section id="step4" class="step-content">
     <h2>時間割生成</h2>
     <div id="generation-rules" class="generation-rules"></div>
     <div class="generate-area">
@@ -49,7 +61,7 @@
     </div>
     <div id="timetable-result"></div>
     <div class="nav-buttons">
-      <button class="btn" id="to-step2-back">← 戻る: 科目設定</button>
+      <button class="btn" id="to-step3-back">← 戻る: 特殊事情</button>
     </div>
   </section>
 

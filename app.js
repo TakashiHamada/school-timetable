@@ -109,6 +109,13 @@ const DEFAULT_HOURS = {
 const state = {
   grades: {},
   activeSubjectTab: 1,
+  specialConditions: {
+    altConstraint: {
+      enabled: false,
+      availableDays: { '月': true, '火': true, '水': true, '木': true, '金': true },
+      altCount: 1,
+    },
+  },
 };
 
 function initState() {
@@ -351,7 +358,72 @@ function validateSubjects(grade) {
 }
 
 // ========================================
-// ステップ3: 生成ルール表示
+// ステップ3: 特殊事情
+// ========================================
+function renderSpecialConditions() {
+  const container = document.getElementById('special-conditions');
+  const alt = state.specialConditions.altConstraint;
+
+  container.innerHTML = `
+    <div class="special-conditions-card">
+      <div class="condition-item">
+        <div class="condition-header">
+          <label class="condition-toggle">
+            <input type="checkbox" id="alt-enabled" ${alt.enabled ? 'checked' : ''}>
+            <span>ALT（外国語指導助手）の来校日制限を使用する</span>
+          </label>
+        </div>
+        <div class="condition-detail ${alt.enabled ? '' : 'disabled'}" id="alt-detail-container">
+          <p class="condition-description">ALTが来校できる曜日を選択してください。外国語・外国語活動はこの曜日にのみ配置されます。</p>
+          <div class="day-checkboxes">
+            ${DAYS.map(day => `
+              <label class="day-checkbox">
+                <input type="checkbox" data-day="${day}" ${alt.availableDays[day] ? 'checked' : ''} ${alt.enabled ? '' : 'disabled'}>
+                <span>${day}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="alt-count-setting">
+            <label class="alt-count-label">
+              <span>ALTの人数:</span>
+              <select id="alt-count" ${alt.enabled ? '' : 'disabled'}>
+                <option value="1" ${alt.altCount === 1 ? 'selected' : ''}>1人</option>
+                <option value="2" ${alt.altCount === 2 ? 'selected' : ''}>2人</option>
+              </select>
+            </label>
+            <p class="alt-count-description">
+              ${alt.altCount === 1 
+                ? '同じ時間帯に外国語・外国語活動が重ならないように配置します。' 
+                : '同じ時間帯に外国語・外国語活動が最大2つまで重なることを許容します。'}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // イベントリスナー
+  document.getElementById('alt-enabled').addEventListener('change', (e) => {
+    state.specialConditions.altConstraint.enabled = e.target.checked;
+    renderSpecialConditions();
+  });
+
+  const dayCheckboxes = container.querySelectorAll('.day-checkboxes input[type="checkbox"]');
+  dayCheckboxes.forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const day = e.target.dataset.day;
+      state.specialConditions.altConstraint.availableDays[day] = e.target.checked;
+    });
+  });
+
+  document.getElementById('alt-count').addEventListener('change', (e) => {
+    state.specialConditions.altConstraint.altCount = parseInt(e.target.value);
+    renderSpecialConditions();
+  });
+}
+
+// ========================================
+// ステップ4: 生成ルール表示
 // ========================================
 function renderGenerationRules() {
   const container = document.getElementById('generation-rules');
@@ -398,6 +470,22 @@ function renderGenerationRules() {
 
   rules.push('クラスごとに異なる時間割を生成（ランダム配置）');
 
+  // ALT来校日制限の表示
+  const alt = state.specialConditions.altConstraint;
+  if (alt.enabled) {
+    const altDays = DAYS.filter(day => alt.availableDays[day]);
+    if (altDays.length > 0) {
+      rules.push(`外国語・外国語活動はALT来校日（${altDays.join('・')}）のみに配置`);
+      if (alt.altCount === 1) {
+        rules.push('ALTは1人のため、外国語・外国語活動は同じ時間に重ならないように配置');
+      } else {
+        rules.push(`ALTは${alt.altCount}人のため、外国語・外国語活動は同じ時間に最大${alt.altCount}つまで許容`);
+      }
+    } else {
+      rules.push('⚠️ ALT来校日が選択されていません');
+    }
+  }
+
   container.innerHTML = `
     <h3>生成ルール</h3>
     <ul>${rules.map(r => `<li>${r}</li>`).join('')}</ul>
@@ -435,6 +523,13 @@ function isSpecialistSubject(name) {
 
 function isSoftConstraintSubject(name) {
   return SOFT_CONSTRAINT_SUBJECTS.some(s => name === s);
+}
+
+// 外国語関連の科目か判定
+const FOREIGN_LANGUAGE_SUBJECTS = ['外国語', '外国語活動'];
+
+function isForeignLanguageSubject(name) {
+  return FOREIGN_LANGUAGE_SUBJECTS.some(s => name === s);
 }
 
 // 位置固定が必要な科目か（シャッフル時に動かさない）
@@ -486,11 +581,43 @@ function countFreeSlots(daySlots, day, softSchedule) {
   return count;
 }
 
-function generateTimetableForClass(dayHours, subjects, specialistSchedule, softSchedule) {
+// ALT制約: ALT人数に応じて空きスロットを探す
+function findAltAvailableSlot(daySlots, day, altSchedule, altCount) {
+  for (let i = 0; i < daySlots.length; i++) {
+    if (daySlots[i] === null) {
+      const key = `${day}-${i}`;
+      const currentUsage = altSchedule.get(key) || 0;
+      if (currentUsage < altCount) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+// ALT制約: その曜日のALT空き枠数をカウント
+function countAltFreeSlots(daySlots, day, altSchedule, altCount) {
+  let count = 0;
+  for (let i = 0; i < daySlots.length; i++) {
+    if (daySlots[i] === null) {
+      const key = `${day}-${i}`;
+      const currentUsage = altSchedule.get(key) || 0;
+      if (currentUsage < altCount) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+function generateTimetableForClass(dayHours, subjects, specialistSchedule, softSchedule, altDays, altSchedule, altCount) {
   // dayHours: { '月': 5, '火': 5, ... }
   // subjects: [{ name: '国語', hours: 9 }, ...]
   // specialistSchedule: Set of "曜日-時限"（必須: 図工・音楽の重複禁止）
   // softSchedule: Set of "曜日-時限"（ソフト: 理科・体育はなるべく避ける）
+  // altDays: ALTが来校可能な曜日の配列（null の場合は制限なし）
+  // altSchedule: Map of "曜日-時限" -> 使用数（ALT重複制約用）
+  // altCount: ALTの人数（1人なら重複不可、2人なら2つまで許容）
 
   const numDays = DAYS.length;
   let lastFailure = null;
@@ -607,13 +734,21 @@ function generateTimetableForClass(dayHours, subjects, specialistSchedule, softS
       const maxPerDay = Math.ceil(subj.hours / numDays);
       const specialist = isSpecialistSubject(subj.name);
       const softConstrained = isSoftConstraintSubject(subj.name);
+      const foreignLanguage = isForeignLanguageSubject(subj.name);
 
       while (remaining > 0) {
         const availableDays = shuffle(DAYS.filter(day => {
+          // 外国語科目はALT来校日のみ
+          if (foreignLanguage && altDays !== null && !altDays.includes(day)) {
+            return false;
+          }
           const countOnDay = timetable[day].filter(x => x === subj.name).length;
           if (countOnDay >= maxPerDay) return false;
           if (specialist) {
             return findAvailableSlot(timetable[day], day, specialistSchedule) !== -1;
+          } else if (foreignLanguage && altSchedule) {
+            // ALT制約: ALT人数に応じた空き枠があるか
+            return findAltAvailableSlot(timetable[day], day, altSchedule, altCount) !== -1;
           } else {
             return timetable[day].includes(null);
           }
@@ -622,6 +757,12 @@ function generateTimetableForClass(dayHours, subjects, specialistSchedule, softS
           if (softConstrained) {
             const freeA = countFreeSlots(timetable[a], a, softSchedule);
             const freeB = countFreeSlots(timetable[b], b, softSchedule);
+            if (freeA !== freeB) return freeB - freeA;
+          }
+          // 外国語科目はALT空き枠が多い曜日を優先
+          if (foreignLanguage && altSchedule) {
+            const freeA = countAltFreeSlots(timetable[a], a, altSchedule, altCount);
+            const freeB = countAltFreeSlots(timetable[b], b, altSchedule, altCount);
             if (freeA !== freeB) return freeB - freeA;
           }
           const emptyA = timetable[a].filter(x => x === null).length;
@@ -635,9 +776,13 @@ function generateTimetableForClass(dayHours, subjects, specialistSchedule, softS
             const has = timetable[d].filter(x => x === subj.name).length;
             return `${d}:空${empty}/済${has}`;
           }).join(', ');
-          lastFailure = specialist
-            ? `「${subj.name}」（週${subj.hours}コマ）の配置先が見つかりません（残り${remaining}コマ）。専科の先生が他クラスと重複しない空き枠が不足しています。各曜日: ${dayStatus}`
-            : `「${subj.name}」（週${subj.hours}コマ, 1日最大${maxPerDay}コマ）の配置先が見つかりません（残り${remaining}コマ）。各曜日: ${dayStatus}`;
+          if (foreignLanguage && altDays !== null) {
+            lastFailure = `「${subj.name}」（週${subj.hours}コマ）の配置先が見つかりません（残り${remaining}コマ）。ALT来校日（${altDays.join('・')}）の空き枠またはALT（${altCount}人）の空きが不足しています。各曜日: ${dayStatus}`;
+          } else if (specialist) {
+            lastFailure = `「${subj.name}」（週${subj.hours}コマ）の配置先が見つかりません（残り${remaining}コマ）。専科の先生が他クラスと重複しない空き枠が不足しています。各曜日: ${dayStatus}`;
+          } else {
+            lastFailure = `「${subj.name}」（週${subj.hours}コマ, 1日最大${maxPerDay}コマ）の配置先が見つかりません（残り${remaining}コマ）。各曜日: ${dayStatus}`;
+          }
           success = false;
           break;
         }
@@ -645,6 +790,9 @@ function generateTimetableForClass(dayHours, subjects, specialistSchedule, softS
         const day = availableDays[0];
         if (specialist) {
           const slotIdx = findAvailableSlot(timetable[day], day, specialistSchedule);
+          timetable[day][slotIdx] = subj.name;
+        } else if (foreignLanguage && altSchedule) {
+          const slotIdx = findAltAvailableSlot(timetable[day], day, altSchedule, altCount);
           timetable[day][slotIdx] = subj.name;
         } else if (softConstrained) {
           const slotIdx = findPreferredSlot(timetable[day], day, softSchedule);
@@ -739,6 +887,18 @@ function generateAllTimetables() {
   const results = {};
   const errors = [];
 
+  // ALT来校日制限の取得
+  const alt = state.specialConditions.altConstraint;
+  let altDays = null;
+  let altCount = 1;
+  if (alt.enabled) {
+    altDays = DAYS.filter(day => alt.availableDays[day]);
+    altCount = alt.altCount;
+    if (altDays.length === 0) {
+      errors.push('ALT来校日が1日も選択されていません。外国語・外国語活動を配置できません。');
+    }
+  }
+
   for (const grade of GRADES) {
     const data = state.grades[grade];
 
@@ -759,9 +919,10 @@ function generateAllTimetables() {
     // 学年内でスケジュールを共有
     const specialistSchedule = new Set(); // 必須: 図工・音楽の重複禁止
     const softSchedule = new Set();       // ソフト: 理科・体育はなるべく避ける
+    const altSchedule = new Map();        // ALTスケジュール: "曜日-時限" -> 使用数
 
     for (let c = 0; c < data.classes; c++) {
-      const result = generateTimetableForClass(data.dayHours, data.subjects, specialistSchedule, softSchedule);
+      const result = generateTimetableForClass(data.dayHours, data.subjects, specialistSchedule, softSchedule, altDays, altSchedule, altCount);
       if (result.timetable) {
         // この組の制約科目の枠をスケジュールに記録
         for (const day of DAYS) {
@@ -771,6 +932,10 @@ function generateAllTimetables() {
             }
             if (subj && isSoftConstraintSubject(subj)) {
               softSchedule.add(`${day}-${period}`);
+            }
+            if (subj && isForeignLanguageSubject(subj)) {
+              const key = `${day}-${period}`;
+              altSchedule.set(key, (altSchedule.get(key) || 0) + 1);
             }
           });
         }
@@ -873,6 +1038,8 @@ function switchStep(stepNum) {
   if (stepNum === 2) {
     renderSubjectSettings();
   } else if (stepNum === 3) {
+    renderSpecialConditions();
+  } else if (stepNum === 4) {
     renderGenerationRules();
   }
 }
@@ -895,6 +1062,8 @@ function init() {
   document.getElementById('to-step1').addEventListener('click', () => switchStep(1));
   document.getElementById('to-step3').addEventListener('click', () => switchStep(3));
   document.getElementById('to-step2-back').addEventListener('click', () => switchStep(2));
+  document.getElementById('to-step4').addEventListener('click', () => switchStep(4));
+  document.getElementById('to-step3-back').addEventListener('click', () => switchStep(3));
 
   // 生成ボタン
   document.getElementById('generate-btn').addEventListener('click', () => {
